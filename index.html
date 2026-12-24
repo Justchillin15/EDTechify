@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EdTechify</title>
+<style>
+:root{--bg:#000;--panel:#141414;--hover:#2a2a2a;--text:#fff;--mute:#aaa;--accent:#22c55e}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Figtree",system-ui,sans-serif;height:100vh;height:100dvh;display:grid;grid-template-rows:1fr auto;gap:8px;padding:8px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;transition:color .18s ease,background-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1),filter .18s ease}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+.app{display:grid;grid-template-columns:230px 1fr 320px;gap:8px;min-height:0}
+.panel{background:var(--panel);border-radius:10px;overflow-y:auto;padding:18px;min-height:0}
+h1{font-size:32px;line-height:1.15}h2{font-size:19px;margin:26px 0 12px}
+.logo{font-size:22px;font-weight:800;color:var(--accent);margin-bottom:18px}
+.nav-actions{display:grid;gap:4px}
+.nav-action{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:600;transition:color .18s ease,background-color .18s ease,transform .18s ease}
+.nav-action svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-action:hover,.nav-action.is-active{color:var(--text);background:#242424}
+.nav-action:hover{transform:translateX(2px)}
+.nav-action:active{transform:scale(.98)}
+#searchForm{margin:8px 0 14px}
+#searchInput{width:100%;padding:10px 12px;border:1px solid #3a3a3a;border-radius:7px;background:#242424;color:var(--text);font:inherit;transition:border-color .18s ease,box-shadow .18s ease}
+#searchInput::placeholder{color:#888}
+#searchInput:focus{border-color:var(--accent);box-shadow:0 0 0 2px #22c55e33;outline:0}
+#searchStatus{margin:14px 8px;color:var(--mute)}
+.deco{pointer-events:none;user-select:none}
+.row{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.row .cover{width:44px;flex:none}
+small{color:var(--mute);display:block}
+.cover{aspect-ratio:1;border-radius:6px;background:linear-gradient(135deg,var(--c,#22c55e),#1f1f1f) center/cover;display:grid;place-items:center;color:#fff9;font-size:11px}
+.deco .grid>div .cover,.deco .row .cover,.side .row .cover{pointer-events:auto;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s ease,box-shadow .24s ease}
+.deco .cover:hover,.side .row .cover:hover{transform:translateY(-5px) scale(1.1) rotate(2deg);filter:brightness(1.2) saturate(1.15);box-shadow:0 8px 18px #0009,0 0 0 2px #22c55e66}
+.hero{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.hero .cover{width:160px;border-radius:10px}
+.ep{display:grid;grid-template-columns:28px 48px 1fr;gap:12px;align-items:center;width:100%;padding:8px;border-radius:6px;transition:background-color .2s ease,color .2s ease,transform .2s cubic-bezier(.2,.8,.2,1)}
+.ep:hover{background:var(--hover);transform:translateX(3px)}
+.ep:active{transform:scale(.985)}
+.ep.on{background:var(--hover);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:16px}
+.grid .cover{margin-bottom:8px}
+#subs{font-size:24px;font-weight:600;line-height:1.6;white-space:pre-wrap}
+.player{display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;align-items:center;padding:6px 10px}
+.player .row{margin:0;min-width:0}
+.controls{text-align:center}
+.controls button{padding:4px 12px;text-align:center}
+.controls button:hover{transform:translateY(-1px)}
+.controls button:active{transform:scale(.95)}
+#play{background:var(--accent);color:#000;border-radius:20px;min-width:80px;font-weight:700}
+#play:hover{transform:scale(1.06);filter:brightness(1.08)}
+#play:active{transform:scale(.96)}
+.bar{display:flex;gap:8px;align-items:center;margin-top:4px}
+input[type=range]{accent-color:var(--accent);width:100%}
+input[type=range]::-webkit-slider-thumb{cursor:pointer;transition:transform .18s ease}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.15)}
+input[type=range]::-moz-range-thumb{cursor:pointer;transition:transform .18s ease}
+input[type=range]::-moz-range-thumb:hover{transform:scale(1.15)}
+.vol{display:flex;justify-content:flex-end}
+.vol label{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;white-space:nowrap}
+#vol{-webkit-appearance:none;appearance:none;width:128px;height:20px;margin:0;border-radius:999px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--volume-progress,80%),#4a4a4a var(--volume-progress,80%),#4a4a4a 100%) center/100% 4px no-repeat;cursor:pointer}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0009}
+#vol::-moz-range-track{height:4px;border:0;background:transparent}
+#vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0009}
+#toggle{display:none}
+#mainView{min-height:100%}
+.additional-view{min-height:100%;padding:8px}
+.additional-view h1{margin:0}
+.additional-view h2{margin:24px 0 14px}
+.info-details{display:grid;gap:12px;max-width:760px;margin-top:26px}
+.info-detail{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:12px 14px;background:#242424;border-radius:8px}
+.info-detail dt{color:var(--mute);font-weight:700}
+.info-detail dd{margin:0}
+.info-links{display:grid;gap:10px;max-width:760px}
+.info-link{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:14px 16px;border-radius:8px;background:#242424;color:var(--text);text-decoration:none}
+.info-link:hover{background:var(--hover);transform:translateX(2px)}
+.info-link small{color:var(--accent)}
+.documentation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1000px}
+.documentation-item{margin:0;padding:10px;border-radius:10px;background:#242424}
+.documentation-item a{display:block;border-radius:6px;overflow:hidden}
+.documentation-item img{display:block;width:100%;height:220px;object-fit:cover;background:#1f1f1f;transition:transform .24s cubic-bezier(.2,.8,.2,1),filter .24s ease}
+.documentation-item a:hover img{transform:scale(1.02);filter:brightness(1.08)}
+.documentation-item figcaption{margin-top:10px;font-weight:700}
+.library-item{width:100%;border-radius:8px;padding:10px 8px;cursor:pointer}
+.library-item:hover{background:var(--hover)}
+.library-item:focus-visible{outline:2px solid var(--accent)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
+@media(max-width:900px){
+.app{grid-template-columns:1fr}
+.side,.right{display:none}
+.right.show{display:block}.right.show~main{display:none}
+.player{grid-template-columns:1fr}
+.vol{display:none}
+#toggle{display:inline}
+.info-detail{grid-template-columns:1fr;gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="panel side" aria-label="Main navigation">
+    <div class="logo">EdTechify</div>
+    <div class="nav-actions">
+      <button class="nav-action is-active" id="home" type="button" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"></path><path d="M5 9v12h14V9M9 21v-7h6v7"></path></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-action" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchForm">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <span>Search</span>
+      </button>
+    </div>
+    <form id="searchForm" role="search" hidden>
+      <input id="searchInput" type="search" placeholder="Search your library" aria-label="Search episodes, podcasts, and music" autocomplete="off">
+    </form>
+    <h2>Your library</h2>
+    <div id="library"></div>
+  </nav>
+  <aside class="panel right" id="right">
+    <h2 style="margin-top:0">Subtitles</h2>
+    <div id="subs"><small>Pick an episode to see its subtitles.</small></div>
+  </aside>
+  <main class="panel" style="grid-column:2;grid-row:1">
+    <div id="mainView">
+      <div class="hero">
+        <div class="cover" id="showCover"></div>
+        <div><h1 id="showName"></h1><small id="showHost"></small></div>
+      </div>
+      <h2>All episodes</h2>
+      <div id="episodes"></div>
+      <p id="searchStatus" role="status" aria-live="polite" hidden></p>
+      <div class="deco">
+        <h2>Popular podcasts</h2><div class="grid" id="pods"></div>
+      </div>
+    </div>
+    <section class="additional-view" id="additionalView" hidden>
+      <h1>Additional Information</h1>
+      <dl class="info-details">
+        <div class="info-detail"><dt>Submitted for</dt><dd>EdTech 101 E-Portfolio</dd></div>
+        <div class="info-detail"><dt>Submitted by</dt><dd>Justin L. Astudillo (2026-16301)</dd></div>
+        <div class="info-detail"><dt>Coded with</dt><dd>HTML, CSS, Javascript</dd></div>
+        <div class="info-detail"><dt>Created with</dt><dd>Visual Studio Code and GitHub</dd></div>
+        <div class="info-detail"><dt>Published in</dt><dd>GitHub Page</dd></div>
+      </dl>
+      <h2>Documents</h2>
+      <div class="info-links">
+        <a class="info-link" href="https://docs.google.com/document/d/1kZ2-wZzI9BZRkz8GWwaIxgXIvkQOZCRDQvgmSy0TWzg/edit?tab=t.isjfh3tlmqh0" target="_blank" rel="noopener noreferrer">
+          <span>Written Report</span><small>Open document</small>
+        </a>
+        <a class="info-link" href="https://www.canva.com/design/DAHV50b61OU/plSgHFjRyBQws3OxO3YUFA/edit" target="_blank" rel="noopener noreferrer">
+          <span>Traditional Non-Digital Learning Materials</span><small>Open Canva</small>
+        </a>
+      </div>
+      <h2>Documentation</h2>
+      <div class="documentation-grid">
+        <figure class="documentation-item">
+          <a href="documentation1.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="documentation1.jpg" alt="Documentation 1">
+          </a>
+          <figcaption>Documentation 1</figcaption>
+        </figure>
+        <figure class="documentation-item">
+          <a href="documentation2.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="documentation2.jpg" alt="Documentation 2">
+          </a>
+          <figcaption>Documentation 2</figcaption>
+        </figure>
+        <figure class="documentation-item">
+          <a href="docuemntation3.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="docuemntation3.jpg" alt="Documentation 3">
+          </a>
+          <figcaption>Documentation 3</figcaption>
+        </figure>
+        <figure class="documentation-item">
+          <a href="documentation4.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="documentation4.jpg" alt="Documentation 4">
+          </a>
+          <figcaption>Documentation 4</figcaption>
+        </figure>
+        <figure class="documentation-item">
+          <a href="documentation5.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="documentation5.jpg" alt="Documentation 5">
+          </a>
+          <figcaption>Documentation 5</figcaption>
+        </figure>
+        <figure class="documentation-item">
+          <a href="documentation6.jpg" target="_blank" rel="noopener noreferrer">
+            <img src="documentation6.jpg" alt="Documentation 6">
+          </a>
+          <figcaption>Documentation 6</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer class="player">
+  <div class="row"><div class="cover" id="nowCover"></div><div><b id="nowTitle">Nothing playing</b><small id="note"></small></div></div>
+  <div class="controls">
+    <button id="prev">Previous</button><button id="play">Play</button><button id="next">Next</button>
+    <button id="toggle">Subtitles</button>
+    <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+  </div>
+  <div class="vol"><label>Volume <input type="range" id="vol" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></label></div>
+</footer>
+
+<script>
+/* ========== EDIT THIS PART ========== */
+const SHOW = { name:"JUST PODCAST", host:"Justin", cover:"Main Cover.png" };
+
+const TITLES = [
+ "Episode (Week) 0: Who is Justin?",
+ "Episode (Week) 1: The Start of an Era",
+ "Episode (Week) 2: Groupings Panic",
+ "Episode (Week) 3: Lucky Asynchronous",
+ "Episode (Week) 4: VUCA World",
+ "Episode (Week) 5: The 2D Conundrum",
+ "Episode (Week) 6: 3D Presentation",
+ "Episode (Week) 7: Who’s that Pokemon?",
+ "Episode (Week) 8: Multimedia my beloved <3",
+ "Episode (Week) 9: World of VR, AR, & AI",
+ "Episode (Week) 10: Assessment Technologies",
+ "Episode (Week) 11: Ang Iba’t Ibang Models PART 1",
+ "Episode (Week) 12: Ang Iba’t Ibang Models PART 2",
+ "Episode 13: Tech Infused Lesson Plans",
+ "Episode 14: End of Classes, Wallet Challenge, & The end of an Era",
+ "Episode 15: Farewell and Appreciation"
+];
+
+const SUBTITLES = [
+  `So whoever’s listening to this, my name is Justin, welcome to my podcast ayan… So I’d like to just introduce myself kung sino yung pinapakinggan niyo. I’m a freshman student in UP Diliman taking Math Ed. I guess the most interesting about me is the fact na working student ako pero hindi ako normal na working student. I work online and sa Roblox ako nakakakuha ng trabaho. Pero anyway balik sa topic, noong una akala ko alam ko na yung EDTECH, kase may similar sounding akong subject niyan noong senior high school ko. Pero after the end of the course, para siyang MIL pero now I’m learning how to teach MIL itself.`,
+  `Grabe talaga sa simula, dito yung nalate ako nung nagiintroduce sila tas nakabilog, hindi ko alam gagawin ko nun tas pawisan pako… Anyways, goods yung kamustahan at noong nagsasalita na si Teach naramdaman ko safe ako sa subject na to kase sobrang friendly ni Sir. Alam mo na kaagad yung environment is safe and conducive for learning.`,
+  `Ito yung first time ko mag groupings sa UP, kinakapa ko pa how it works. Pero salamat sa diyos it was pretty easy. I learned and nagresearch ako kay Caparoso at siyempre I cooperated with my group mates who I easily became friends with. Natuwa ako sa part na may nacontribute ako kasi sinuggest ko sakanila what if mag Miro kami na website para sa paggawa nung diagram. It turned out perfect in the end! I guess ang learning ko sa week na yan is always be open and laging magcommunicate ng ideas mo.`,
+  `This week I’m not sure I think may bagyo ata nung time na to kaya asynchronous, suwerte yung asynchronous na to kase I think yung time na to naaksidente ako sa motor on my way na lumipat sa QC, kaya yun nga I was lucky na wala pa pasok nung time na to sa edtech hehe, pero I learned about the fundamentals ng EdTech course and I realized the fundamentals is rooted in digital literacy skills and ICT. Kumbaga you need to know these prerequisites first before you start teaching with technology. I guess ang pinaka tumatak sa akin is yung information literacy. It’s the ability to use and critically analyze information and have the knowledge on where it can be used. Ngayon may AI at mga fake news, sobrang dali na malinlang ng mga maling impormasyon kaya naisip ko pag naging guro na ako, isisingit ko sa mga estudyante ko na we should be critical on what we’re consuming on the internet.`,
+  `I think asynchronous din naintroduce tong VUCA world where we’re taught that 21st century is a century of rapid change, where every year we expect new innovations and other things becoming obsolete. I think that’s a good learning na as educators we have to be aware na maging grounded tayo because everyday we go to work we face students of the current generation, matuto tayong sumabay sa kanila, if we show that we’re relevant, we can make the learning environment safer for them just as what Teach Sam is doing.`,
+  `This part of my week was probably the most stressful and most conducive to learning. Nagpapanic na kaming lima trying to find a theme tas ang naisip lang namin is Dora… but I think it was good, kahit na kami yung una and we had that curse na need namin mag set ng standards. It was really hard but it was also a really good eye opener for me as a freshman in UP Diliman. Sobrang hirap para sakin na itackle yung 2D Traditional Learning Materials kase ang expectations ko talaga is ICT and digital-related. But me and my groupmates still pushed through with the kind help and support of Teach Sam which really made things easier.`,
+  `This week felt like a huge weight upon my back was removed and I can just sit back sa classroom without minding a single thing, yes sure of course I still need to listen, take down notes, and learn, but I no longer had that deadline in the back of my mind. This time, we learned about 3D and it was nice because as an Elementary Educ student, it’s important that I’m aware of different ways 3D IMs can be used because younger students tend to prefer 3D materials because they’re tactile which plays right into Piaget’s Sensorimotor Stage.`,
+  `Ito sobrang strange ng week na to kase may mga puppets, tuwang tuwa ako kase ang galing ng topic na nakuha nila. I guess beyond na tuwang tuwa ako, naisip ko rin na maganda nga na we use puppets like yung mga tinuro nila para sa pagtuturo. I think I saw one sa instagram where there’s an artist who is good at hand puppets tas may mga nanonood sa kanya na bata while he shows a story na may hinahanap na antagonist yung main puppet. It can also be interactive kase the speaker can ask “Where is he?” Tas lilitaw yung evil puppet tas magsisigawan yung mga bata. It’s fun.`,
+  `This one was really great yung pagka execute nila na may stages to divide and conquer the class. May natutunan talaga ako sa tinuro nila and also relevant sakin yung topic because I’m a firm believer of multimedia in lesson plans. Ayoko yung may PPT lang at discussion. I want there to be moving pictures, pictures, audio, interactivity, etc. Also before I end this, ang cool din na meron silang theme na underwater. Naimmerse ako don.`,
+  `Hello guys it’s Week 9, yung topic dito VR, AR, & AI. Natuwa ako kase gumamit din sila ng stages for the topic tas may main narrator din na malalim bose hehe. Di lang masyado connected sakin yung topic na to because I feel like VR & AR is far from being used in actual educational application lalo na may shortage tayo ng ICT infrastructure, where kahit computers kulang kulang tayo paano pa kaya yung VR at AR na kailangan ng sarili nilang applications and hardware, although yes puwede rin yung AR sa phone, it still leaves much to be desired dahil sa limitations ng iba’t ibang cellphones. I guess yung AI important siya especially yung ethical guidelines where us educators need to balance ano ang pwede at ano yung hindi, I guess even today kinakapa parin ng mga universities at schools yung approach sa AI. It’s still inconclusive.`,
+  `This week pinagaralan yung iba’t ibang way paano makakuha ng assessment sa mga students. Nahirapan talaga ako dun sa Assessment for Learning, of Learning, as Learning pero nakayanan naman. And I feel like assessments are important part of teaching dahil this way nagiging active participant yung student ng learning nila instead of just listening to the teacher. Dito talaga yung magagamit mo yung natutunan mo at minsan nakakaimbento ka ng iba’t ibang paraan how to arrive at an answer or output. And that’s what we need now that our country needs more innovations and geniuses. I say, let’s give the students the tools that they need and let them figure it out on their own, I think they’ll learn with the right supervision.`,
+  `Dito talaga nagiba yung tingin ko sa pagpa-plan ng mga lesson plans, I realized here na it gets deeper and more complicated pala ang need pagdaanan to create a consistent effective lesson plan for appropriate pedagogy. Like yung ASSURE Model which focuses on constructivist perspective, yung SAMR model which focuses on Substitution, Augmentation, Modification, and Redefinition, at yung TPACK model which has this diagram na bumubuo ng Technological Pedagogical Content Knowledge. I guess ang natutunan ko dito na there are different ways we can approach a plan in designing an effective pedagogy and they all have different purposes and application.`,
+  `Hello hello, Episode 12 salamat sa pagsubaybay. So, Week 12! I think this was an extension of the previous parts like yung Merril’s principle tinuruan niya ako that problem solving is indeed an effective way of learning, kaya nga way back episode 10 I was a firm believer na dapat ang mga estudyante marunong mag figure out things on their own but siyempre with the right supervision. ADDIE din sobrang tingkad for me because makikita mo na since it had history with the US Military, alam mong it’s meant to teach things quick and easy. It’s very linear and it’s something all of us can fall back on. SAM framework is also a really good model because it shows that learning can be done successively with feedback mas lalong naiimprove yung lesson.`,
+  `Hello mga ka-Edtech, we’re nearing the end of our course and now we’re planning yung Tech-Infused Lesson Plan! Now, naisip namin Grade 9 and Earth Science. We talked about it with my groupmates and we came up with role assignments. It worked out pretty well and nagawa ko ng maayos yung Earth Elevator since I had past experiences in making websites. I just had difficulties by this time since some of my members were having difficulties as well showing up to meetings and submitting their outputs on time. I guess it was just hard since patapos na yung semester and naghahabol at pagod na yung iba kong mga kaklase which I understand naman. What I learned in designing a tech-infused lesson plan is I also need to keep in mind yung limitations ng infrastructure, I need to set expectations and make sure my lesson plan is grounded in reality. So as much as I want, I felt like kailangan talaga na groupings yung Earth Elevator despite it being built for individual exploration. Dun din pumapasok yung inclusive learning, dahil nga meron tayong umiiral na digital divide we need to make sure na every learner will have access to the instructional materials na dinesign natin.`,
+  `Okay episode 14 na tayo paano ka umabot dito grabe, thank you for listening throughout. So palapit na end of sem and teach sam had his last class. This was a very important day for me since this marked an end of an era. Marami akong natutunan and very grateful ako kay Teach Sam for his guidance and kindness na pinaramdam niya samin all throughout the semester. During this time din may pa-Donut pa si Sir yes naman grabe ang effort. Nasarapan ako dun sa chocolate donut. Then yung sa wallet challenge ang galing kase hindi lang may bago akong nakilala na student at nagexpand yung social circle ko, may natutunan din ako kahit patapos na yung class. That lesson plans aren’t linear from start to finish. Hind yung gagawin mo lang tas ipe-present mo na. You get feedback from your students and co-teachers on what you can change.`,
+  `Thank you Teach Sam for all the kindness that you’ve shown, it made my first semester here in UP a less hostile one. I overestimated it when I thought kakainin ako ng buhay sa UP, I didn’t. I thrived and I think teach Sam was one of the factors that made me thrive. Sana po marami pa kayong maturuan at sana mas lalong lumawak ang kaalaman ng mga tao hindi lang mga teachers sa EDTECH at kung gaano ito kaimportante sa VUCA world na ginagalawan natin. Thank you ulit Teach Sam.`
+];
+
+const EPISODES = TITLES.map((title, i) => ({
+  title,
+  audio: encodeURI(`Week ${i}.m4a`),
+  cover: encodeURI(`Week ${i}.png`),
+  subtitles: SUBTITLES[i]
+}));
+
+// Decorations: [name, subtitle, image path (blank = placeholder)]
+const PODS = [["Pinoy Horror Stories","Sitio Bangungot","horror.jpg"],["The KoolPals","Kian, GB, and Nonong","koolpals.jpg"],["CHART TOPPING","Macoy Dubs","macoy.jpg"],["Red Ollero","MabuHay is a Lie","redollero.jpg"]];
+const MUSIC = [];
+const LIBRARY = [["Additional Information","Documentation",""]];
+/* ========== END OF EDITABLE PART ========== */
+
+const $ = id => document.getElementById(id);
+const audio = new Audio();
+const colors = ["#22c55e","#3f6f54","#5a5a5a","#2f8f6b"];
+let now = -1;
+
+function paint(el, img, i=2){
+  el.style.setProperty("--c", colors[i%4]);
+  el.style.backgroundImage = img ? `url("${img}")` : "";
+  el.textContent = img ? "" : (el.id === "nowCover" ? "" : "Cover");
+}
+function card(list, box, isRow){
+  list.forEach(([n,s,img], i) => {
+    const d = document.createElement("div");
+    if(isRow) d.className = "row library-item";
+    d.innerHTML = `<div class="cover"></div><div><b>${n}</b><small>${s}</small></div>`;
+    paint(d.firstChild, img, i);
+    $(box).append(d);
+  });
+}
+card(PODS,"pods"); card(MUSIC,"music"); card(LIBRARY,"library",true);
+const libraryItem = $("library").querySelector(".library-item");
+if(libraryItem){
+  libraryItem.setAttribute("role","button");
+  libraryItem.setAttribute("tabindex","0");
+  libraryItem.setAttribute("aria-label","Open Additional Information");
+}
+function showAdditionalInformation(){
+  $("mainView").hidden = true;
+  $("additionalView").hidden = false;
+  $("right").classList.remove("show");
+  document.querySelector("main.panel").scrollTop = 0;
+}
+function showMainView(){
+  $("additionalView").hidden = true;
+  $("mainView").hidden = false;
+}
+if(libraryItem){
+  libraryItem.addEventListener("click", showAdditionalInformation);
+  libraryItem.addEventListener("keydown", event => {
+    if(event.key === "Enter" || event.key === " "){
+      event.preventDefault();
+      showAdditionalInformation();
+    }
+  });
+}
+$("showName").textContent = SHOW.name;
+$("showHost").textContent = `${SHOW.host}, ${EPISODES.length} episodes`;
+paint($("showCover"), SHOW.cover);
+
+EPISODES.forEach((ep, i) => {
+  const b = document.createElement("button");
+  b.className = "ep";
+  b.innerHTML = `<span>${i+1}</span><div class="cover"></div><b></b>`;
+  b.querySelector("b").textContent = ep.title;
+  paint(b.querySelector(".cover"), ep.cover || SHOW.cover);
+  b.onclick = () => load(i);
+  $("episodes").append(b);
+});
+
+function filterSearch(query){
+  const term = query.trim().toLocaleLowerCase();
+  const filterItems = selector => {
+    let matches = 0;
+    document.querySelectorAll(selector).forEach(item => {
+      const visible = !term || item.textContent.toLocaleLowerCase().includes(term);
+      item.hidden = !visible;
+      if(visible) matches++;
+    });
+    return matches;
+  };
+  const episodeMatches = filterItems(".ep");
+  const podcastMatches = filterItems("#pods > div");
+  filterItems("#library > .row");
+  $("episodes").previousElementSibling.hidden = Boolean(term) && episodeMatches === 0;
+  $("pods").previousElementSibling.hidden = Boolean(term) && podcastMatches === 0;
+  const noMatches = Boolean(term) && episodeMatches + podcastMatches === 0;
+  $("searchStatus").hidden = !noMatches;
+  $("searchStatus").textContent = noMatches ? `No results for "${query.trim()}".` : "";
+}
+
+function load(i){
+  now = i;
+  const ep = EPISODES[i];
+  document.querySelectorAll(".ep").forEach((b,j) => b.classList.toggle("on", i===j));
+  $("nowTitle").textContent = ep.title;
+  $("note").textContent = "";
+  paint($("nowCover"), ep.cover || SHOW.cover);
+  $("subs").textContent = ep.subtitles;
+  $("right").scrollTop = 0;
+  audio.src = ep.audio;
+  audio.play().catch(() => {});
+}
+const fmt = s => isFinite(s) ? `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}` : "0:00";
+
+audio.onerror = () => $("note").textContent = `Audio not added yet (${EPISODES[now].audio})`;
+audio.onplay = () => $("play").textContent = "Pause";
+audio.onpause = () => $("play").textContent = "Play";
+audio.onloadedmetadata = () => $("dur").textContent = fmt(audio.duration);
+audio.onemptied = () => { $("cur").textContent = $("dur").textContent = "0:00"; $("seek").value = 0; $("play").textContent = "Play"; };
+audio.ontimeupdate = () => {
+  $("cur").textContent = fmt(audio.currentTime);
+  $("seek").value = audio.duration ? audio.currentTime / audio.duration * 100 : 0;
+};
+audio.onended = () => { if(now < EPISODES.length-1) load(now+1); };
+$("play").onclick = () => now < 0 ? load(0) : audio.paused ? audio.play().catch(() => {}) : audio.pause();
+$("prev").onclick = () => load(Math.max(now-1, 0));
+$("next").onclick = () => load(Math.min(now+1, EPISODES.length-1));
+$("seek").oninput = e => { if(audio.duration) audio.currentTime = e.target.value / 100 * audio.duration; };
+const updateVolume = value => {
+  const volume = Number(value);
+  audio.volume = volume;
+  $("vol").style.setProperty("--volume-progress", `${volume*100}%`);
+};
+updateVolume($("vol").value);
+$("toggle").onclick = () => $("right").classList.toggle("show");
+
+$("searchToggle").onclick = () => {
+  const open = $("searchForm").hidden;
+  if(open) showMainView();
+  $("searchForm").hidden = !open;
+  $("searchToggle").setAttribute("aria-expanded", String(open));
+  $("searchToggle").classList.toggle("is-active", open);
+  $("right").classList.remove("show");
+  if(open){
+    $("home").classList.remove("is-active");
+    $("home").removeAttribute("aria-current");
+    $("searchInput").focus();
+  }else{
+    $("searchInput").value = "";
+    filterSearch("");
+    $("home").classList.add("is-active");
+    $("home").setAttribute("aria-current", "page");
+  }
+};
+$("searchInput").addEventListener("input", e => filterSearch(e.target.value));
+$("searchInput").addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    $("searchToggle").click();
+    $("searchToggle").focus();
+  }
+});
+$("home").onclick = () => {
+  showMainView();
+  $("searchForm").hidden = true;
+  $("searchInput").value = "";
+  $("searchToggle").setAttribute("aria-expanded", "false");
+  $("searchToggle").classList.remove("is-active");
+  $("home").classList.add("is-active");
+  $("home").setAttribute("aria-current", "page");
+  $("right").classList.remove("show");
+  filterSearch("");
+  document.querySelector("main.panel").scrollTop = 0;
+};
+
+let uiAudioContext;
+let lastVolumeSoundAt = -Infinity;
+function playUiSound(type, value){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(!AudioContextClass || (type === "hover" && (!uiAudioContext || uiAudioContext.state !== "running"))) return;
+  if(!uiAudioContext) uiAudioContext = new AudioContextClass();
+
+  const play = () => {
+    if(uiAudioContext.state !== "running") return;
+    const hover = type === "hover";
+    const volume = type === "volume";
+    const level = Math.min(1, Math.max(0, Number(value) || 0));
+    const startFrequency = hover ? 980 : volume ? 360 + level * 520 : 650;
+    const duration = hover ? 0.045 : volume ? 0.05 : 0.065;
+    const time = uiAudioContext.currentTime;
+    const oscillator = uiAudioContext.createOscillator();
+    const gain = uiAudioContext.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(startFrequency, time);
+    oscillator.frequency.exponentialRampToValueAtTime(hover ? 740 : volume ? startFrequency * 0.86 : 480, time + duration);
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(hover ? 0.009 : volume ? 0.011 : 0.016, time + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
+    oscillator.connect(gain);
+    gain.connect(uiAudioContext.destination);
+    oscillator.start(time);
+    oscillator.stop(time + duration);
+  };
+
+  if(uiAudioContext.state === "suspended"){
+    uiAudioContext.resume().then(play).catch(error => console.warn("UI sound could not start:", error));
+  }else{
+    play();
+  }
+}
+  
+document.querySelectorAll(".ep, .controls button, .bar input, .nav-action, #searchInput").forEach(el => {
+  el.addEventListener("click", () => playUiSound("click"));
+});
+document.querySelectorAll(".ep, .controls button, .bar input, .vol input, .deco .cover, .nav-action, #searchInput").forEach(el => {
+  el.addEventListener("mouseenter", () => playUiSound("hover"));
+});
+$("vol").oninput = e => {
+  updateVolume(e.target.value);
+  const now = performance.now();
+  if(now - lastVolumeSoundAt >= 90){
+    lastVolumeSoundAt = now;
+    playUiSound("volume", e.target.value);
+  }
+};
+</script>
+</body>
+</html>
